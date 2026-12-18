@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R10 faits) |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R11 faits) |
 | 3 | | |
 
 ## Architecture choisie
@@ -24,6 +24,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Tarification` | Calcule le prix d’une nuit selon la saison et le jour de semaine (R6) |
 | `Remise` | Calcule les remises de longue durée (R8), choisit la meilleure sans cumul avec priorité à la longue durée en cas d’égalité (R10), et calcule le montant entier de la remise |
 | `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
+| `TaxeSejour` | Calcule la taxe de séjour non remisée : 2 000 Ar par adulte pour les sept premières nuits au plus (R11) |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
 
@@ -87,6 +88,10 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R10 | Cas C : remise longue durée 10 % et fidélité 8 % | Retenir uniquement la remise longue durée à 10 %, sans additionner les pourcentages | Requête POST et test PHP de `Remise::retenue()` |
 |  | R10 | Cas D : fidélité 8 % et aucune remise longue durée | Retenir uniquement la remise fidélité à 8 % | Requête POST et test PHP de `Remise::retenue()` |
 |  | R10 | Pourcentages égaux | Retenir la remise de longue durée | Test PHP de `Remise::retenue(10, 10)` |
+|  | R11 | 3 adultes sur 5 nuits | Taxe de 30 000 Ar ; les enfants ne sont pas comptés | Cas D, devis POST |
+|  | R11 | 2 adultes sur 14 nuits | Taxe plafonnée à 28 000 Ar pour les sept premières nuits | Cas F, devis POST |
+|  | R11 | Enfants présents avec 2 adultes sur 6 nuits | Taxe de 24 000 Ar, sans supplément pour les enfants | Cas H, calcul PHP |
+|  | R11 | Taxe ajoutée après remise | Le net remisé ne réduit pas la taxe ; total = net + taxe | Cas B, devis POST |
 
 
 ## Table de décision de l'annulation
@@ -103,7 +108,7 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 
 3. Dans l’exemple C, la remise de fidélité est applicable mais elle n’est pas cumulée avec la remise de longue durée : cette dernière est plus forte (10 % contre 8 %), donc seule elle est retenue (R10). Dans l’exemple E, la fidélité serait de 8 % au vu des séjours terminés de Faly, mais au moins une nuit est en haute saison ; R9 rend donc cette remise non applicable avant même la comparaison avec une autre remise.
 
-4. *(R11, à compléter)*
+4. La taxe est plafonnée aux sept premières nuits : 2 adultes × 7 nuits × 2 000 Ar = 28 000 Ar. Elle n’est pas due sur les nuits suivantes, et seuls les adultes sont comptés.
 
 5. *(niveau 3, à compléter)*
 
