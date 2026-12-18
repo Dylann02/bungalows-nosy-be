@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | R5 à R7 : saisons, week-end, séjour minimal | R8 à R12 : remises, taxe, acompte |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 fait) |
 | 3 | | |
 
 ## Architecture choisie
@@ -22,6 +22,20 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Demande` | Valide les dates R1, la capacité R3, le séjour R4 et la durée minimale R7 |
 | `Saison` | Retourne le coefficient saisonnier d’une nuit selon R5 |
 | `Tarification` | Calcule le prix d’une nuit selon la saison et le jour de semaine (R6) |
+| `Remise` | Donne le pourcentage de remise de longue durée (R8) et son montant en ariary entiers, arrondi 0,5 vers le haut (R10) |
+
+## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
+
+Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment `[arrivée, départ)`.
+
+| Période 1 | Période 2 | Chevauchement ? |
+|---|---|---|
+| 10 → 14 janvier | 14 → 16 janvier | Non : le 14 est le jour de départ du séjour 1 et la première nuit du séjour 2, aucune nuit commune |
+| 10 → 14 janvier | 13 → 15 janvier | Oui : la nuit du 13 est commune |
+| 10 → 20 janvier | 12 → 13 janvier | Oui : second séjour entièrement contenu dans le premier |
+| 10 → 12 janvier | 10 → 12 janvier | Oui : séjours identiques, les deux nuits sont communes |
+
+**Question 1.** Pour des périodes `[a1, d1)` et `[a2, d2)`, il y a chevauchement si et seulement si `a1 < d2 ET d1 > a2` : deux comparaisons strictes suffisent. Sur une droite, le segment 1 commence strictement avant la fin du segment 2 et finit strictement après son début. Les bornes doivent être strictes : avec `<=`, un départ le jour J et une arrivée le jour J seraient comptés à tort comme un chevauchement alors qu'ils ne partagent aucune nuit. C'est la condition écrite dans `Disponibilite::compterConflits()` (`arrivee < :depart AND depart > :arrivee`, idem `fermeture.debut` / `fermeture.fin`).
 
 ## Cas limites repérés (au moins 5)
 
@@ -58,6 +72,11 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 |  | R2 | Séjour couvrant toute la fermeture (Vanille, 1er → 8 mars 2027) | Refuser : la fermeture bloque comme une réservation | Requête POST avec `curl` |
 | | R2 | Numéro de bungalow inexistant (id 9) | Refuser : « Bungalow inconnu » | Requête POST avec `curl` |
 |  | R2 | Disponibilité calculée en ignorant une réservation précise | Prévu par le paramètre `ignorer` de `Disponibilite::estLibre()` (utile pour modifier un séjour) | Script `php -r` : séjour de Rakoto ignoré → libre |
+|  | R8 | 6 nuits exactement | Aucune remise : le palier démarre à 7 nuits | Test PHP de `Remise::pourcentageLongueDuree()` et requête POST |
+|  | R8 | 7 nuits exactement (Vanille, 8 → 15 février 2027) | Remise de longue durée 10 % : 133 200 Ar sur un sous-total de 1 332 000 Ar, net 1 198 800 Ar | Requête POST avec `curl`, lignes « Remise », « Montant de la remise » et « Net » du devis |
+|  | R8 | 13 nuits | Toujours 10 % : le palier 15 % démarre à 14 nuits | Test PHP de `Remise::pourcentageLongueDuree()` |
+|  | R8 | 14 nuits exactement (Baobab, 1er → 15 mars 2027) | Remise de longue durée 15 % : 555 000 Ar sur un sous-total de 3 700 000 Ar, net 3 145 000 Ar | Requête POST avec `curl`, lignes du devis |
+|  | R8 | Arrondi du montant de remise (0,5 vers le haut) | Calcul en entiers : `intdiv(sous_total × pourcentage + 50, 100)`, aucun float | Test PHP de `Remise::montant()` |
 
 
 ## Table de décision de l'annulation
@@ -68,8 +87,19 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. Voir « Chevauchement de deux séjours » : `a1 < d2 ET d1 > a2`, comparaisons strictes, périodes vues comme `[arrivée, départ)`.
+
+2. Une arrivée le jour du départ d'un client précédent doit être acceptée car le bungalow est libre le soir même : le client qui part libère la chambre le matin, le ménage se fait dans la journée et le nouveau client s'installe l'après-midi. Exemple de la vie réelle : dans un hôtel, le petit-déjeuner du samedi matin se termine, la chambre est nettoyée, et un nouveau client arrive le samedi soir — le même jour calendaire héberge la fin d'un séjour et le début du suivant. Refuser cette arrivée ferait perdre une nuit de revenu pour rien.
+
+3. *(R9/R10, à compléter)*
+
+4. *(R11, à compléter)*
+
+5. *(niveau 3, à compléter)*
+
+6. *(niveau 3, à compléter)*
+
+7. *(niveau 3, à compléter)*
 
 ## Bogue le plus instructif
 

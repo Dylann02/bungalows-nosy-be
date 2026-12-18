@@ -18,8 +18,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 14h05 | 1 | IA (Kiro), demande « implémenter R2, la disponibilité ». Réponse gardée puis modifiée : classe `src/Disponibilite.php` avec une seule requête SQL (UNION ALL des réservations `CONFIRMEE` chevauchantes et des fermetures, paramètres liés, comparaisons strictes `arrivee < :depart AND depart > :arrivee`) et branchement dans `POST /devis`. Mes modifications : refus « Bungalow inconnu », paramètre `ignorer` pour écarter une réservation, formulation française des refus, remplissage de NOTES.md et des journaux | 2b2562d | `curl` avec date du jour simulée `2026-12-18` : refus occupe Ylang 14 → 16 et 13 → 15 janv., acceptés Ylang 16 → 18 et 8 → 10 janv., refus fermeture Vanille 2 → 4 mars, acceptés Vanille 27 fév. → 1 mars et 8 → 10 mars ; script `php -r` validant `ignorer` | Aucune réponse rejetée ; j'ai relu chaque comparaison (`<` strict) |
-| 2 | | | | | | |
+| 1 | 18/12 13h05 | 1 | IA (Kiro), demande « implémenter R2, la disponibilité ». Réponse gardée puis modifiée : classe `src/Disponibilite.php` avec une seule requête SQL (UNION ALL des réservations `CONFIRMEE` chevauchantes et des fermetures, paramètres liés, comparaisons strictes `arrivee < :depart AND depart > :arrivee`) et branchement dans `POST /devis`. Mes modifications : refus « Bungalow inconnu », paramètre `ignorer` pour écarter une réservation, formulation française des refus, remplissage de NOTES.md et des journaux | 2b2562d | `curl` avec date du jour simulée `2026-12-18` : refus occupe Ylang 14 → 16 et 13 → 15 janv., acceptés Ylang 16 → 18 et 8 → 10 janv., refus fermeture Vanille 2 → 4 mars, acceptés Vanille 27 fév. → 1 mars et 8 → 10 mars ; script `php -r` validant `ignorer` | Aucune réponse rejetée ; j'ai relu chaque comparaison (`<` strict) |
+| 2 | 18/12 13h33 | 2 | IA (Kiro), demande « implémenter R8, la remise de longue durée ». Réponse gardée puis modifiée : classe `src/Remise.php` avec `pourcentageLongueDuree()` (paliers 7 et 14 nuits) et `montant()` ; j'ai imposé moi-même le calcul entier `intdiv(sous_total × pourcentage + 50, 100)` exigé par le TP (l'IA proposait d'abord un calcul à virgule flottante, rejeté pour respecter « aucun nombre à virgule dans les calculs d'argent »), et j'ai ajouté les lignes « Remise », « Montant de la remise » et « Net » au devis | *(hash à compléter)* | `curl` avec date du jour `2026-12-18` : cas A aucune remise net 612 000 Ar ; cas B remise longue durée 10 % de 133 200 Ar, net 1 198 800 Ar ; cas F remise 15 % de 555 000 Ar, net 3 145 000 Ar ; seuils 6/7/13/14 nuits par script PHP | Réponse partiellement rejetée : arrondi en float remplacé par `intdiv` entier |
 | 3 | | | | | | |
 
 ## Relectures croisées
@@ -36,11 +36,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | niveau-1 | |
+| 1 | niveau-1 | a8ccb08 |
 | 2 | niveau-2 | |
 | 3 | niveau-3 | |
 
 ## Bilan personnel de l'usage de l'IA
 
-Pour R2, l'IA m'a surtout fait gagner du temps sur l'écriture de la requête SQL de chevauchement et du squelette de la classe ; j'ai relu chaque comparaison (`<` strict, jamais `<=`) car c'est là que le piège des bornes se cachait, et j'ai complété moi-même les cas non demandés par l'IA (bungalow inconnu, réservation à ignorer). Je sais expliquer la condition `a1 < d2 ET d1 > a2` sur un dessin et modifier `Disponibilite` en séance si on me le demande. Les réponses de l'IA non conformes aux conventions du TP (dates passées en paramètre, montants entiers) seront écartées aux niveaux suivants.
+Pour R2, l'IA m'a surtout fait gagner du temps sur l'écriture de la requête SQL de chevauchement et du squelette de la classe ; j'ai relu chaque comparaison (`<` strict, jamais `<=`) car c'est là que le piège des bornes se cachait, et j'ai complété moi-même les cas non demandés par l'IA (bungalow inconnu, réservation à ignorer). Je sais expliquer la condition `a1 < d2 ET d1 > a2` sur un dessin et modifier `Disponibilite` en séance si on me le demande.
+
+Pour R8, j'ai gardé la structure de classe proposée par l'IA mais rejeté son arrondi à virgule flottante au profit de l'arrondi entier du TP (`intdiv(valeur × pourcentage + 50, 100)`) : c'est le point où une réponse « qui marche » aurait violé la consigne sur l'argent. Les réponses de l'IA non conformes aux conventions du TP (dates passées en paramètre, montants entiers) seront pareillement écartées pour R9 à R12.
 

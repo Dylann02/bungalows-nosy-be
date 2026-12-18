@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Remise;
 use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -116,13 +117,22 @@ Flight::route('POST /devis', function (): void {
         }
     }
 
+    // R8 : remise de longue durée sur le sous-total des nuits, puis net.
+    $nuits = (int) $validation['nuits'];
+    $pourcentageRemise = Remise::pourcentageLongueDuree($nuits);
+    $montantRemise = Remise::montant($sousTotal, $pourcentageRemise);
+    $net = $sousTotal - $montantRemise;
+
     $resultat = [
         'erreurs' => $erreurs,
         'lignes' => $erreurs === []
             ? [
                 ['Demande', 'acceptable'],
-                ['Durée', $validation['nuits'] . ' nuit(s)'],
+                ['Durée', $nuits . ' nuit(s)'],
                 ['Sous-total des nuits', $sousTotal],
+                ['Remise', $pourcentageRemise > 0 ? "longue durée {$pourcentageRemise} %" : 'aucune'],
+                ['Montant de la remise', $montantRemise],
+                ['Net', $net],
             ]
             : [],
         'detail' => $detail,
