@@ -36,6 +36,15 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 |  | R4 | 0 adulte | Rejeter : au moins un adulte | Requête POST |
 | | R4 | 31 nuits | Rejeter : plus de 30 nuits | Requête POST |
 | | R4 | Exactement 30 nuits | Autoriser | Requête POST |
+| | R2 | Arrivée le jour du départ d'un séjour existant (Ylang, 16 → 18 janvier 2027) | Accepter : aucune nuit commune | Requête POST avec `curl` |
+|  | R2 | Départ le jour de l'arrivée d'un séjour existant (Ylang, 8 → 10 janvier 2027 : départ le jour où Rakoto Andrianina arrive) | Accepter : aucune nuit commune (ses nuits s'arrêtent au 9, Rakoto commence au 10) | Requête POST avec `curl` |
+|  | R2 | Une seule nuit en commun (Ylang, 13 → 15 janvier 2027, nuit du 13) | Refuser : chevauchement | Requête POST avec `curl` |
+| | R2 | Départ le jour du début d'une fermeture (Vanille, 27 février → 1er mars 2027) | Accepter : la fermeture commence au soir du 1er mars | Requête POST avec `curl` |
+| | R2 | Arrivée le jour de la fin d'une fermeture (Vanille, 8 → 10 mars 2027) | Accepter : `fin` est le premier jour de réouverture | Requête POST avec `curl` |
+|  | R2 | Séjour couvrant toute la fermeture (Vanille, 1er → 8 mars 2027) | Refuser : la fermeture bloque comme une réservation | Requête POST avec `curl` |
+| | R2 | Numéro de bungalow inexistant (id 9) | Refuser : « Bungalow inconnu » | Requête POST avec `curl` |
+|  | R2 | Disponibilité calculée en ignorant une réservation précise | Prévu par le paramètre `ignorer` de `Disponibilite::estLibre()` (utile pour modifier un séjour) | Script `php -r` : séjour de Rakoto ignoré → libre |
+
 
 ## Table de décision de l'annulation
 
