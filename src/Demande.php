@@ -29,4 +29,36 @@ final class Demande
         $nuits = $depart > $arrivee ? Dates::ecartJours($arrivee, $depart) : 0;
         return ['erreurs' => $erreurs, 'nuits' => $nuits];
     }
+
+    /** @param array<string, mixed> $bungalow */
+    public static function validerCapacite(array $demande, array $bungalow): ?string
+    {
+        $adultes = (int) ($demande['adultes'] ?? 0);
+        $enfants = (int) ($demande['enfants'] ?? 0);
+        $placesEnfants = intdiv($enfants + 1, 2);
+        $placesOccupees = $adultes + $placesEnfants;
+        $capacite = (int) $bungalow['capacite'];
+
+        if ($placesOccupees > $capacite) {
+            return "Capacité ({$adultes} + {$placesEnfants} = {$placesOccupees} places pour {$capacite})";
+        }
+
+        return null;
+    }
+
+    /** @return array<int, string> */
+    public static function validerSejour(array $demande, array $validationDates): array
+    {
+        $erreurs = [];
+        $adultes = (int) ($demande['adultes'] ?? 0);
+
+        if ($adultes < 1) {
+            $erreurs[] = 'Au moins un adulte';
+        }
+        if (((int) $validationDates['nuits']) > 30) {
+            $erreurs[] = 'Plus de 30 nuits';
+        }
+
+        return $erreurs;
+    }
 }

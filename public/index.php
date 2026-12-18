@@ -78,6 +78,24 @@ Flight::route('POST /devis', function (): void {
         }
     }
 
+    if ($erreurs === []) {
+        $db = Base::ouvrir();
+        $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
+        $stmt->execute([':id' => $demande['id_bungalow']]);
+        $bungalow = $stmt->fetch();
+
+        if ($bungalow !== false) {
+            $erreurCapacite = Demande::validerCapacite($demande, $bungalow);
+            if ($erreurCapacite !== null) {
+                $erreurs[] = $erreurCapacite;
+            }
+        }
+
+        foreach (Demande::validerSejour($demande, $validation) as $erreurSejour) {
+            $erreurs[] = $erreurSejour;
+        }
+    }
+
     $resultat = [
         'erreurs' => $erreurs,
         'lignes' => $erreurs === []
