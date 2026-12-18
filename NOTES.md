@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 et R9 faits) |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R10 faits) |
 | 3 | | |
 
 ## Architecture choisie
@@ -22,7 +22,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Demande` | Valide les dates R1, la capacité R3, le séjour R4 et la durée minimale R7 |
 | `Saison` | Retourne le coefficient saisonnier d’une nuit selon R5 |
 | `Tarification` | Calcule le prix d’une nuit selon la saison et le jour de semaine (R6) |
-| `Remise` | Donne le pourcentage de remise de longue durée (R8) et son montant en ariary entiers, arrondi 0,5 vers le haut (R10) |
+| `Remise` | Calcule les remises de longue durée (R8), choisit la meilleure sans cumul avec priorité à la longue durée en cas d’égalité (R10), et calcule le montant entier de la remise |
 | `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
@@ -84,6 +84,9 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R9 | Séjour futur ou réservation annulée | Ne compte pas dans les séjours terminés | Test PHP avec SQLite en mémoire |
 |  | R9 | Courriel en majuscules avec espaces périphériques | Identifie le même client | Test PHP avec SQLite en mémoire |
 |  | R9 | Au moins une nuit de haute saison (Vanille, 13 → 18 juillet) | Aucune remise de fidélité, même avec 5 séjours terminés | Cas E ; test PHP de `Fidelite::applicable()` |
+|  | R10 | Cas C : remise longue durée 10 % et fidélité 8 % | Retenir uniquement la remise longue durée à 10 %, sans additionner les pourcentages | Requête POST et test PHP de `Remise::retenue()` |
+|  | R10 | Cas D : fidélité 8 % et aucune remise longue durée | Retenir uniquement la remise fidélité à 8 % | Requête POST et test PHP de `Remise::retenue()` |
+|  | R10 | Pourcentages égaux | Retenir la remise de longue durée | Test PHP de `Remise::retenue(10, 10)` |
 
 
 ## Table de décision de l'annulation
