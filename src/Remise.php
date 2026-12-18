@@ -25,6 +25,24 @@ final class Remise
     }
 
     /**
+     * R10 — Remise retenue parmi les candidates : la plus forte ;
+     * à pourcentages égaux, la remise de longue durée est retenue.
+     * Les remises ne se cumulent jamais.
+     *
+     * @return array{type: string, pourcentage: int}
+     */
+    public static function retenue(int $pourcentageLongueDuree, int $pourcentageFidelite): array
+    {
+        if ($pourcentageLongueDuree >= $pourcentageFidelite) {
+            return [
+                'type' => $pourcentageLongueDuree > 0 ? 'longue durée' : 'aucune',
+                'pourcentage' => $pourcentageLongueDuree,
+            ];
+        }
+        return ['type' => 'fidélité', 'pourcentage' => $pourcentageFidelite];
+    }
+
+    /**
      * R10 — Montant d'une remise en ariary : sous-total × pourcentage / 100,
      * arrondi à l'ariary le plus proche (0,5 vers le haut), en entiers :
      * intdiv(sous_total * pourcentage + 50, 100).

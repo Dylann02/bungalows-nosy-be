@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Fidelite;
 use Bungalows\Remise;
 use Bungalows\Tarification;
 
@@ -109,18 +110,35 @@ Flight::route('POST /devis', function (): void {
 
     $detail = [];
     $sousTotal = 0;
+    $listeNuits = [];
     if ($erreurs === [] && is_array($bungalow)) {
-        foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
+        $listeNuits = Dates::nuits($demande['arrivee'], $demande['depart']);
+        foreach ($listeNuits as $nuit) {
             $prix = Tarification::prixNuit($nuit, (int) $bungalow['prix_base']);
             $detail[] = [$nuit, $prix];
             $sousTotal += $prix;
         }
     }
 
-    // R8 : remise de longue durée sur le sous-total des nuits, puis net.
+    // R8 : remise de longue durée sur le sous-total des nuits.
     $nuits = (int) $validation['nuits'];
-    $pourcentageRemise = Remise::pourcentageLongueDuree($nuits);
-    $montantRemise = Remise::montant($sousTotal, $pourcentageRemise);
+    $pourcentageLongueDuree = Remise::pourcentageLongueDuree($nuits);
+
+    // R9 : remise de fidélité, calculée seulement si aucune nuit du séjour
+    // n'est de haute saison ; le nombre de séjours terminés du client se
+    // compte en base à partir de son courriel et de la date du jour.
+    $sejoursTermines = 0;
+    $pourcentageFidelite = 0;
+    if ($erreurs === []) {
+        $sejoursTermines = Fidelite::sejoursTermines($db, $demande['email'], $jour);
+        if (Fidelite::applicable($listeNuits)) {
+            $pourcentageFidelite = Fidelite::pourcentage($sejoursTermines);
+        }
+    }
+
+    // R10 : une seule remise, la plus forte (égalité : longue durée).
+    $retenue = Remise::retenue($pourcentageLongueDuree, $pourcentageFidelite);
+    $montantRemise = Remise::montant($sousTotal, $retenue['pourcentage']);
     $net = $sousTotal - $montantRemise;
 
     $resultat = [
@@ -130,7 +148,8 @@ Flight::route('POST /devis', function (): void {
                 ['Demande', 'acceptable'],
                 ['Durée', $nuits . ' nuit(s)'],
                 ['Sous-total des nuits', $sousTotal],
-                ['Remise', $pourcentageRemise > 0 ? "longue durée {$pourcentageRemise} %" : 'aucune'],
+                ['Séjours terminés du client', (string) $sejoursTermines],
+                ['Remise', $retenue['pourcentage'] > 0 ? "{$retenue['type']} {$retenue['pourcentage']} %" : 'aucune'],
                 ['Montant de la remise', $montantRemise],
                 ['Net', $net],
             ]

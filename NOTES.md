@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 fait) |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 et R9 faits) |
 | 3 | | |
 
 ## Architecture choisie
@@ -23,6 +23,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Saison` | Retourne le coefficient saisonnier d’une nuit selon R5 |
 | `Tarification` | Calcule le prix d’une nuit selon la saison et le jour de semaine (R6) |
 | `Remise` | Donne le pourcentage de remise de longue durée (R8) et son montant en ariary entiers, arrondi 0,5 vers le haut (R10) |
+| `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
 
@@ -77,6 +78,12 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R8 | 13 nuits | Toujours 10 % : le palier 15 % démarre à 14 nuits | Test PHP de `Remise::pourcentageLongueDuree()` |
 |  | R8 | 14 nuits exactement (Baobab, 1er → 15 mars 2027) | Remise de longue durée 15 % : 555 000 Ar sur un sous-total de 3 700 000 Ar, net 3 145 000 Ar | Requête POST avec `curl`, lignes du devis |
 |  | R8 | Arrondi du montant de remise (0,5 vers le haut) | Calcul en entiers : `intdiv(sous_total × pourcentage + 50, 100)`, aucun float | Test PHP de `Remise::montant()` |
+|  | R9 | Un seul séjour terminé | Aucune remise de fidélité | Test PHP de `Fidelite::pourcentage()` |
+|  | R9 | Deux séjours terminés | Remise de fidélité 5 % | Test PHP de `Fidelite::pourcentage()` |
+|  | R9 | Cinq séjours terminés | Remise de fidélité 8 % | Cas D avec `faly@exemple.mg` |
+|  | R9 | Séjour futur ou réservation annulée | Ne compte pas dans les séjours terminés | Test PHP avec SQLite en mémoire |
+|  | R9 | Courriel en majuscules avec espaces périphériques | Identifie le même client | Test PHP avec SQLite en mémoire |
+|  | R9 | Au moins une nuit de haute saison (Vanille, 13 → 18 juillet) | Aucune remise de fidélité, même avec 5 séjours terminés | Cas E ; test PHP de `Fidelite::applicable()` |
 
 
 ## Table de décision de l'annulation
@@ -91,7 +98,7 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 
 2. Une arrivée le jour du départ d'un client précédent doit être acceptée car le bungalow est libre le soir même : le client qui part libère la chambre le matin, le ménage se fait dans la journée et le nouveau client s'installe l'après-midi. Exemple de la vie réelle : dans un hôtel, le petit-déjeuner du samedi matin se termine, la chambre est nettoyée, et un nouveau client arrive le samedi soir — le même jour calendaire héberge la fin d'un séjour et le début du suivant. Refuser cette arrivée ferait perdre une nuit de revenu pour rien.
 
-3. *(R9/R10, à compléter)*
+3. Dans l’exemple C, la remise de fidélité est applicable mais elle n’est pas cumulée avec la remise de longue durée : cette dernière est plus forte (10 % contre 8 %), donc seule elle est retenue (R10). Dans l’exemple E, la fidélité serait de 8 % au vu des séjours terminés de Faly, mais au moins une nuit est en haute saison ; R9 rend donc cette remise non applicable avant même la comparaison avec une autre remise.
 
 4. *(R11, à compléter)*
 
