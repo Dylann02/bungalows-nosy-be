@@ -64,28 +64,17 @@ Flight::route('POST /devis', function (): void {
     $db = Base::ouvrir();
     $bungalow = null;
 
-    // La disponibilité (R2) et les contrôles restants ne s'exécutent
-    // que si la demande est valide : un refus de date s'affiche seul.
+    // Les contrôles après R1 ne s'exécutent que si les dates sont valides.
     if ($erreurs === []) {
         $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
         $stmt->execute([$demande['id_bungalow']]);
-        if ($stmt->fetch() === false) {
+        $bungalow = $stmt->fetch();
+        if ($bungalow === false) {
             $erreurs[] = 'Bungalow inconnu';
-        } elseif (!Disponibilite::estLibre(
-            $db,
-            $demande['id_bungalow'],
-            $demande['arrivee'],
-            $demande['depart']
-        )) {
-            $erreurs[] = 'Bungalow indisponible : une réservation confirmée ou une fermeture occupe au moins une nuit de la période';
         }
     }
 
     if ($erreurs === []) {
-        $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
-        $stmt->execute([':id' => $demande['id_bungalow']]);
-        $bungalow = $stmt->fetch();
-
         if ($bungalow !== false) {
             $erreurCapacite = Demande::validerCapacite($demande, $bungalow);
             if ($erreurCapacite !== null) {
@@ -95,6 +84,25 @@ Flight::route('POST /devis', function (): void {
 
         foreach (Demande::validerSejour($demande, $validation) as $erreurSejour) {
             $erreurs[] = $erreurSejour;
+        }
+    }
+
+    if ($erreurs === []) {
+        $erreurSejourMinimal = Demande::validerSejourMinimal(
+            $demande['arrivee'],
+            $demande['depart']
+        );
+        if ($erreurSejourMinimal !== null) {
+            $erreurs[] = $erreurSejourMinimal;
+        }
+
+        if (!Disponibilite::estLibre(
+            $db,
+            $demande['id_bungalow'],
+            $demande['arrivee'],
+            $demande['depart']
+        )) {
+            $erreurs[] = 'Bungalow indisponible : une réservation confirmée ou une fermeture occupe au moins une nuit de la période';
         }
     }
 

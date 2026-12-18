@@ -19,7 +19,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 |---|---|
 | `Base` | Ouvre la base SQLite avec les données de démonstration |
 | `Dates` | Vérifie les dates, calcule les écarts et génère les nuits |
-| `Demande` | Valide les dates R1, la capacité R3 et le séjour R4 |
+| `Demande` | Valide les dates R1, la capacité R3, le séjour R4 et la durée minimale R7 |
 | `Saison` | Retourne le coefficient saisonnier d’une nuit selon R5 |
 | `Tarification` | Calcule le prix d’une nuit selon la saison et le jour de semaine (R6) |
 
@@ -47,6 +47,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | | R6 | Vanille, jeudi 4 février 2027 | 180 000 Ar | Requête POST et détail nuit par nuit |
 | | R6 | Vanille, vendredi 5 février 2027 | 216 000 Ar | Requête POST et détail nuit par nuit |
 | | R6 | Vanille, vendredi 16 juillet 2027 | 324 000 Ar | Requête POST et détail nuit par nuit |
+| | R7 | Vanille, 24 → 27 décembre 2027 | Refuser : 3 nuits, minimum 5 | Requête POST |
+| | R7 | Vanille, 14 → 16 juillet 2027 | Refuser : 2 nuits, minimum 3 | Requête POST |
+| | R7 | Vanille, 20 → 23 décembre 2027 | Accepter : 3 nuits, minimum 3 en haute saison | Requête POST |
 | | R2 | Arrivée le jour du départ d'un séjour existant (Ylang, 16 → 18 janvier 2027) | Accepter : aucune nuit commune | Requête POST avec `curl` |
 |  | R2 | Départ le jour de l'arrivée d'un séjour existant (Ylang, 8 → 10 janvier 2027 : départ le jour où Rakoto Andrianina arrive) | Accepter : aucune nuit commune (ses nuits s'arrêtent au 9, Rakoto commence au 10) | Requête POST avec `curl` |
 |  | R2 | Une seule nuit en commun (Ylang, 13 → 15 janvier 2027, nuit du 13) | Refuser : chevauchement | Requête POST avec `curl` |

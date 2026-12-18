@@ -61,4 +61,30 @@ final class Demande
 
         return $erreurs;
     }
+
+    public static function validerSejourMinimal(string $arrivee, string $depart): ?string
+    {
+        $nuitsNoel = false;
+        $nuitHauteSaison = false;
+        $nuits = Dates::nuits($arrivee, $depart);
+
+        foreach ($nuits as $nuit) {
+            $jourMois = substr($nuit, 5);
+            if ($jourMois >= '12-24' || $jourMois <= '01-01') {
+                $nuitsNoel = true;
+            }
+            if (Saison::coefficient($nuit) === 150) {
+                $nuitHauteSaison = true;
+            }
+        }
+
+        if ($nuitsNoel && count($nuits) < 5) {
+            return 'Séjour minimum de 5 nuits entre le 24 décembre et le 1er janvier';
+        }
+        if (!$nuitsNoel && $nuitHauteSaison && count($nuits) < 3) {
+            return 'Séjour minimum de 3 nuits en haute saison';
+        }
+
+        return null;
+    }
 }

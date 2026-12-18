@@ -24,12 +24,13 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 3 | 12h31 | Copilot, modèle assistant | Implémenter R4 pour l’adulte obligatoire et 30 nuits maximum | Gardée | Méthode `Demande::validerSejour()` ajoutée; refus cumulés avec R3 | 0 adulte, 31 nuits et 30 nuits testés |
 | 4 | 13h09 | Copilot, modèle assistant | Implémenter uniquement les coefficients saisonniers R5 | Gardée | Ajout de `Saison::coefficient()` avec validation de date | Bornes des saisons et dates invalides testées | |
 | 5 | 13h14 | Copilot, modèle assistant | Implémenter R6 : prix par nuit avec saison et majoration du week-end | Gardée | Ajout de `Tarification::prixNuit()` et affichage du détail nuit par nuit et du sous-total dans le devis | Exemples Vanille du 4 février, 5 février et 16 juillet vérifiés | |
+| 6 | 13h17 | Copilot, modèle assistant | Implémenter R7 et combiner ses refus avec ceux de disponibilité | Gardée | Ajout du contrôle des nuits de Noël et de haute saison après R1, R3 et R4 | Exemples Noël, haute saison et basse saison testés | |
 
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : Aucun cas d'erreur observé lors des tests R1, R3 et R4; j'ai vérifié les résultats directement avec `curl` et le code PHP.
 2. Une chose comprise grâce à elle : Les dates en texte permettent des comparaisons strictes et `Dates::lire()` rejette les dates impossibles.
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R4 — le séjour doit durer au maximum 30 nuits et contenir au moins un adulte.
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R7 — cinq nuits minimum si une nuit tombe du 24 décembre au 1er janvier; sinon trois nuits en haute saison; sinon une nuit.
 
 ## Déclaration
 
