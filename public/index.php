@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Demande;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -58,10 +59,30 @@ Flight::route('POST /devis', function (): void {
     $jour = jourDuFormulaire();
     $validation = Demande::validerDates($demande, $jour);
     $erreurs = $validation['erreurs'];
+    $db = Base::ouvrir();
+
+    // La disponibilité (R2) et les contrôles restants ne s'exécutent
+    // que si la demande est valide : un refus de date s'affiche seul.
+    if ($erreurs === []) {
+        $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
+        $stmt->execute([$demande['id_bungalow']]);
+        if ($stmt->fetch() === false) {
+            $erreurs[] = 'Bungalow inconnu';
+        } elseif (!Disponibilite::estLibre(
+            $db,
+            $demande['id_bungalow'],
+            $demande['arrivee'],
+            $demande['depart']
+        )) {
+            $erreurs[] = 'Bungalow indisponible : une réservation confirmée ou une fermeture occupe au moins une nuit de la période';
+        }
+    }
 
     $resultat = [
         'erreurs' => $erreurs,
-        'lignes' => $erreurs === [] ? [['Demande', 'dates acceptables']] : [],
+        'lignes' => $erreurs === []
+            ? [['Demande', 'acceptable'], ['Durée', $validation['nuits'] . ' nuit(s)']]
+            : [],
         'detail' => [],
         'reservable' => $erreurs === [],
     ];
