@@ -5,14 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Acompte;
-use Bungalows\Demande;
-use Bungalows\Disponibilite;
-use Bungalows\Dates;
-use Bungalows\Fidelite;
-use Bungalows\Remise;
-use Bungalows\Tarification;
-use Bungalows\TaxeSejour;
+use Bungalows\Devis;
+use Bungalows\Reservation;
 use Bungalows\Annulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -64,114 +58,34 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function (): void {
     $demande = demande();
     $jour = jourDuFormulaire();
-    $validation = Demande::validerDates($demande, $jour);
-    $erreurs = $validation['erreurs'];
     $db = Base::ouvrir();
-    $bungalow = null;
-
-    // Les contrôles après R1 ne s'exécutent que si les dates sont valides.
-    if ($erreurs === []) {
-        $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
-        $stmt->execute([$demande['id_bungalow']]);
-        $bungalow = $stmt->fetch();
-        if ($bungalow === false) {
-            $erreurs[] = 'Bungalow inconnu';
-        }
-    }
-
-    if ($erreurs === []) {
-        if ($bungalow !== false) {
-            $erreurCapacite = Demande::validerCapacite($demande, $bungalow);
-            if ($erreurCapacite !== null) {
-                $erreurs[] = $erreurCapacite;
-            }
-        }
-
-        foreach (Demande::validerSejour($demande, $validation) as $erreurSejour) {
-            $erreurs[] = $erreurSejour;
-        }
-    }
-
-    if ($erreurs === []) {
-        $erreurSejourMinimal = Demande::validerSejourMinimal(
-            $demande['arrivee'],
-            $demande['depart']
-        );
-        if ($erreurSejourMinimal !== null) {
-            $erreurs[] = $erreurSejourMinimal;
-        }
-
-        if (!Disponibilite::estLibre(
-            $db,
-            $demande['id_bungalow'],
-            $demande['arrivee'],
-            $demande['depart']
-        )) {
-            $erreurs[] = 'Bungalow indisponible : une réservation confirmée ou une fermeture occupe au moins une nuit de la période';
-        }
-    }
-
-    $detail = [];
-    $sousTotal = 0;
-    $listeNuits = [];
-    if ($erreurs === [] && is_array($bungalow)) {
-        $listeNuits = Dates::nuits($demande['arrivee'], $demande['depart']);
-        foreach ($listeNuits as $nuit) {
-            $prix = Tarification::prixNuit($nuit, (int) $bungalow['prix_base']);
-            $detail[] = [$nuit, $prix];
-            $sousTotal += $prix;
-        }
-    }
-
-    // R8 : remise de longue durée sur le sous-total des nuits.
-    $nuits = (int) $validation['nuits'];
-    $pourcentageLongueDuree = Remise::pourcentageLongueDuree($nuits);
-
-    // R9 : remise de fidélité, calculée seulement si aucune nuit du séjour
-    // n'est de haute saison ; le nombre de séjours terminés du client se
-    // compte en base à partir de son courriel et de la date du jour.
-    $sejoursTermines = 0;
-    $pourcentageFidelite = 0;
-    if ($erreurs === []) {
-        $sejoursTermines = Fidelite::sejoursTermines($db, $demande['email'], $jour);
-        if (Fidelite::applicable($listeNuits)) {
-            $pourcentageFidelite = Fidelite::pourcentage($sejoursTermines);
-        }
-    }
-
-    // R10 : une seule remise, la plus forte (égalité : longue durée).
-    $retenue = Remise::retenue($pourcentageLongueDuree, $pourcentageFidelite);
-    $montantRemise = Remise::montant($sousTotal, $retenue['pourcentage']);
-    $net = $sousTotal - $montantRemise;
-    $taxe = $erreurs === []
-        ? TaxeSejour::calculer($demande['adultes'], $nuits)
-        : 0;
-    $total = $net + $taxe;
-    $acompte = $erreurs === []
-        ? Acompte::calculer($net, $demande['arrivee'], $jour)
-        : 0;
-
-    $resultat = [
-        'erreurs' => $erreurs,
-        'lignes' => $erreurs === []
-            ? [
-                ['Demande', 'acceptable'],
-                ['Durée', $nuits . ' nuit(s)'],
-                ['Sous-total des nuits', $sousTotal],
-                ['Séjours terminés du client', (string) $sejoursTermines],
-                ['Remise', $retenue['pourcentage'] > 0 ? "{$retenue['type']} {$retenue['pourcentage']} %" : 'aucune'],
-                ['Montant de la remise', $montantRemise],
-                ['Net', $net],
-                ['Taxe de séjour (à payer sur place)', $taxe],
-                ['Total', $total],
-                ['Acompte à verser en ligne', $acompte],
-            ]
-            : [],
-        'detail' => $detail,
-        'reservable' => $erreurs === [],
-    ];
-
+    $resultat = Devis::calculer($db, $demande, $jour);
     page(['saisie' => $demande, 'jour' => $jour, 'resultat' => $resultat]);
+});
+
+Flight::route('POST /reserver', function (): void {
+    $demande = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+    $reservation = Reservation::creer($db, $demande, $jour);
+
+    if ($reservation['erreurs'] !== []) {
+        page([
+            'saisie' => $demande,
+            'jour' => $jour,
+            'resultat' => $reservation['devis'],
+        ]);
+        return;
+    }
+
+    page([
+        'jour' => $jour,
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Réservation confirmée. Acompte reçu : '
+                . $reservation['devis']['acompte'] . ' Ar.',
+        ],
+    ]);
 });
 
 Flight::route('POST /annuler/@id', function (string $id): void {
@@ -234,8 +148,5 @@ Flight::route('POST /annuler/@id', function (string $id): void {
         'message' => ['type' => 'erreur', 'texte' => implode(' ; ', $erreurs)],
     ]);
 });
-
-// À AJOUTER PLUS TARD :
-//   POST /reserver       enregistre la réservation
 
 Flight::start();

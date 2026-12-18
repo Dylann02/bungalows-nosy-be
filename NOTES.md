@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
 | 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R12 faits) |
-| 3 | | |
+| 3 | Annulation (R13, R14) | Réservation sûre (R15) |
 
 ## Architecture choisie
 
@@ -26,6 +26,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
 | `TaxeSejour` | Calcule la taxe de séjour non remisée : 2 000 Ar par adulte pour les sept premières nuits au plus (R11) |
 | `Acompte` | Calcule l’acompte en ligne à partir du net remisé, avec arrondi au millier supérieur et paiement intégral si l’arrivée est à moins de sept jours (R12) |
+| `Devis` | Centralise les contrôles et le calcul du devis, partagé par la route de devis et l’enregistrement de réservation |
+| `Reservation` | Revalide le devis, vérifie la disponibilité et insère la réservation dans une transaction SQLite `BEGIN IMMEDIATE` (R15) |
 | `Annulation` | Calcule la pénalité d’annulation selon les paliers de jours, les seuils doublés en haute saison et les montants remboursés ou restant dus (R13/R14) |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
@@ -105,6 +107,9 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R13/R14 | Arrivée en haute saison 13 jours avant | Pénalité 70 %, remboursement nul | Cas Vanille du 28 juillet 2027 |
 |  | R13/R14 | Arrivée en haute saison 3 jours avant | Pénalité 100 % | Cas Vanille du 7 août 2027 |
 |  | R13/R14 | Réservation inconnue, déjà annulée ou séjour terminé | Refuser sans modifier la ligne | Route `POST /annuler/@id` |
+|  | R15 | Deux demandes simultanées pour les mêmes nuits | Une seule réservation est confirmée ; la seconde est refusée après le verrou | `php concurrence.php` avec deux processus et deux connexions SQLite |
+|  | R15 | Réservation répétée après une première confirmation | Refuser car le bungalow est occupé | Deux appels successifs à `Reservation::creer()` |
+|  | R15 | Demande invalide ou insertion en erreur pendant la transaction | Annuler la transaction sans réservation partielle ni verrou restant | Test PHP : vérifier `PDO::inTransaction()` et le nombre de lignes |
 
 
 ## Table de décision de l'annulation
