@@ -30,12 +30,12 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 3 | R1 | Départ égal à l’arrivée | Rejeter | Requête POST |
 | 4 | R1 | Départ avant l’arrivée | Rejeter | Requête POST |
 | 5 | R1 | Arrivée dans le passé | Rejeter | Requête POST |
-| 6 | R3 | Ylang 2 adultes + 1 enfant | Rejeter : 3 places pour 2 | Requête POST |
-| 7 | R3 | Vanille 2 adultes + 4 enfants | Autoriser : 4 places pour 4 | Requête POST |
-| 8 | R3 | Vanille 2 adultes + 5 enfants | Rejeter : 5 places pour 4 | Requête POST |
-| 9 | R4 | 0 adulte | Rejeter : au moins un adulte | Requête POST |
-| 10 | R4 | 31 nuits | Rejeter : plus de 30 nuits | Requête POST |
-| 11 | R4 | Exactement 30 nuits | Autoriser | Requête POST |
+| 14 | R3 | Ylang 2 adultes + 1 enfant | Rejeter : 3 places pour 2 | Requête POST |
+| 15 | R3 | Vanille 2 adultes + 4 enfants | Autoriser : 4 places pour 4 | Requête POST |
+| 16 | R3 | Vanille 2 adultes + 5 enfants | Rejeter : 5 places pour 4 | Requête POST |
+| 17 | R4 | 0 adulte | Rejeter : au moins un adulte | Requête POST |
+| 18 | R4 | 31 nuits | Rejeter : plus de 30 nuits | Requête POST |
+| 19 | R4 | Exactement 30 nuits | Autoriser | Requête POST |
 
 ## Table de décision de l'annulation
 
