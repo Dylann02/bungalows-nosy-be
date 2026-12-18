@@ -71,6 +71,10 @@ Flight::route('POST /devis', function (): void {
                 $erreurs[] = $erreurCapacite;
             }
         }
+
+        foreach (Demande::validerSejour($demande, $validation) as $erreurSejour) {
+            $erreurs[] = $erreurSejour;
+        }
     }
 
     $resultat = [

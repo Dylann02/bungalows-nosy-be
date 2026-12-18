@@ -19,7 +19,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 |---|---|
 | `Base` | Ouvre la base SQLite avec les données de démonstration |
 | `Dates` | Vérifie les dates, calcule les écarts et génère les nuits |
-| `Demande` | Valide les dates R1 et la capacité R3 |
+| `Demande` | Valide les dates R1, la capacité R3 et le séjour R4 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -33,6 +33,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 6 | R3 | Ylang 2 adultes + 1 enfant | Rejeter : 3 places pour 2 | Requête POST |
 | 7 | R3 | Vanille 2 adultes + 4 enfants | Autoriser : 4 places pour 4 | Requête POST |
 | 8 | R3 | Vanille 2 adultes + 5 enfants | Rejeter : 5 places pour 4 | Requête POST |
+| 9 | R4 | 0 adulte | Rejeter : au moins un adulte | Requête POST |
+| 10 | R4 | 31 nuits | Rejeter : plus de 30 nuits | Requête POST |
+| 11 | R4 | Exactement 30 nuits | Autoriser | Requête POST |
 
 ## Table de décision de l'annulation
 

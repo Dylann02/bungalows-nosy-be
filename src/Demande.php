@@ -45,4 +45,20 @@ final class Demande
 
         return null;
     }
+
+    /** @return array<int, string> */
+    public static function validerSejour(array $demande, array $validationDates): array
+    {
+        $erreurs = [];
+        $adultes = (int) ($demande['adultes'] ?? 0);
+
+        if ($adultes < 1) {
+            $erreurs[] = 'Au moins un adulte';
+        }
+        if (((int) $validationDates['nuits']) > 30) {
+            $erreurs[] = 'Plus de 30 nuits';
+        }
+
+        return $erreurs;
+    }
 }
