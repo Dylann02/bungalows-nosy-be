@@ -2,7 +2,7 @@
 
 **Nom et prénom :** RAKOTOARVIONY Dylan Tiavina
 **Numéro étudiant :** ETU003952
-**Binôme avec :** NOM Prénom (ETU0000)
+**Binôme avec :** RANAIVOSOA Owan (ETU004277) 
 
 ## Mode d'emploi
 
@@ -18,7 +18,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 | 1 | R1 | `` | | |
+| 1 | 18/12 12h00 | 1 | Validation des dates (R1) | | Date invalide, arrivée dans le passé, départ égal ou avant l’arrivée : refus | Date du jour simulée 2026-12-18 |
 | 2 | | | | | | |
 | 3 | | | | | | |
 

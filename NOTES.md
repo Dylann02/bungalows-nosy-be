@@ -1,13 +1,13 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
+**Binôme :** RAKOTOARVIONY Dylan Tiavina (A, ETU003952) et RANAIVOSOA Owan (B, ETU004277)
 **Groupe / classe :**
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | R1 : validation des dates | |
+| 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
 | 2 | | |
 | 3 | | |
 
@@ -15,11 +15,21 @@
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
+| Classe | Rôle |
+|---|---|
+| `Base` | Ouvre la base SQLite avec les données de démonstration |
+| `Dates` | Vérifie les dates, calcule les écarts et génère les nuits |
+| `Demande` | Valide les dates et les règles R1 |
+
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | R1 | `2027-02-30` | Rejeter comme date invalide | Requête POST avec `curl` | |
+| 1 | R1 | `2027-02-30` | Rejeter comme date invalide | Requête POST avec `curl` |
+| 2 | R1 | Arrivée le jour même | Autoriser | Requête POST |
+| 3 | R1 | Départ égal à l’arrivée | Rejeter | Requête POST |
+| 4 | R1 | Départ avant l’arrivée | Rejeter | Requête POST |
+| 5 | R1 | Arrivée dans le passé | Rejeter | Requête POST |
 
 ## Table de décision de l'annulation
 
