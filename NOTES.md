@@ -26,6 +26,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
 | `TaxeSejour` | Calcule la taxe de séjour non remisée : 2 000 Ar par adulte pour les sept premières nuits au plus (R11) |
 | `Acompte` | Calcule l’acompte en ligne à partir du net remisé, avec arrondi au millier supérieur et paiement intégral si l’arrivée est à moins de sept jours (R12) |
+| `Annulation` | Calcule la pénalité d’annulation selon les paliers de jours, les seuils doublés en haute saison et les montants remboursés ou restant dus (R13/R14) |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
 
@@ -97,12 +98,23 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R12 | Arrivée exactement dans 7 jours | Acompte limité à 30 % du net, arrondi au millier supérieur | Test PHP de `Acompte::calculer()` |
 |  | R12 | 30 % du net ne tombe pas sur un millier | Arrondir au millier d’ariary supérieur | Cas B : 359 640 Ar deviennent 360 000 Ar |
 |  | R12 | Arrondi calculé supérieur au net | Plafonner l’acompte au net | Test PHP avec un net inférieur à 1 000 Ar |
+|  | R13/R14 | Annulation hors haute saison 14 jours avant | Pénalité 0 %, remboursement intégral | Cas Rakoto du 27 décembre 2026 |
+|  | R13/R14 | Annulation hors haute saison 7 jours avant | Pénalité 30 %, arrondie à l’ariary | Cas Rakoto du 3 janvier 2027 |
+|  | R13/R14 | Annulation hors haute saison 5 jours avant | Pénalité 70 %, reste dû calculé | Cas Rakoto du 5 janvier 2027 |
+|  | R13/R14 | Arrivée en haute saison 28 jours avant | Pénalité 0 % | Cas Vanille du 13 juillet 2027 |
+|  | R13/R14 | Arrivée en haute saison 13 jours avant | Pénalité 70 %, remboursement nul | Cas Vanille du 28 juillet 2027 |
+|  | R13/R14 | Arrivée en haute saison 3 jours avant | Pénalité 100 % | Cas Vanille du 7 août 2027 |
+|  | R13/R14 | Réservation inconnue, déjà annulée ou séjour terminé | Refuser sans modifier la ligne | Route `POST /annuler/@id` |
 
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
+| 14 ou plus / 28 ou plus | 0 % | 0 % |
+| 7 à 13 / 14 à 27 | 30 % | 30 % |
+| 2 à 6 / 4 à 13 | 70 % | 70 % |
+| 0 à 1 / 0 à 3, ou arrivée dépassée | 100 % | 100 % |
 | | | |
 
 ## Réponses aux questions

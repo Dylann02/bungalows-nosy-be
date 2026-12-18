@@ -25,6 +25,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 4 | 13h09 | Copilot, modèle assistant | Implémenter uniquement les coefficients saisonniers R5 | Gardée | Ajout de `Saison::coefficient()` avec validation de date | Bornes des saisons et dates invalides testées | |
 | 5 | 13h14 | Copilot, modèle assistant | Implémenter R6 : prix par nuit avec saison et majoration du week-end | Gardée | Ajout de `Tarification::prixNuit()` et affichage du détail nuit par nuit et du sous-total dans le devis | Exemples Vanille du 4 février, 5 février et 16 juillet vérifiés | |
 | 6 | 13h17 | Copilot, modèle assistant | Implémenter R7 et combiner ses refus avec ceux de disponibilité | Gardée | Ajout du contrôle des nuits de Noël et de haute saison après R1, R3 et R4 | Exemples Noël, haute saison et basse saison testés | |
+| 7 | 14h39 | Copilot, modèle SDK | Implémenter R13/R14 : pénalité d’annulation, table de décision, remboursement et reste dû | Gardée | Ajout de `Annulation::pourcentage()`, `Annulation::penalite()` et `calculer()`, puis ajout de la route `POST /annuler/@id` avec les refus demandés | Bornes 14/7/5 jours hors haute saison et 28/13/4/3 jours en haute saison vérifiées; arrondi entier et refus testés | |
 
 ## Bilan personnel (trois à cinq lignes)
 

@@ -23,6 +23,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 13h09 | 2 | Coefficient saisonnier par nuit (R5) |`ec9bb24` | Bornes haute, moyenne et basse saison vérifiées | Coefficient 150, 120 ou 100 |
 | 5 | 18/12 13h14 | 2 | Calcul du prix par nuit (R6) | `5eb56e1`| Vanille : 4 février 180 000 Ar, 5 février 216 000 Ar, 16 juillet 324 000 Ar | Saison et week-end multipliés, arrondi entier |
 | 6 | 18/12 13h17 | 2 | Durée minimale du séjour (R7) | `514d48f`| Noël : 3 nuits refusées; haute saison : 2 nuits refusées et 3 nuits acceptées | Vérification sur toutes les nuits, avec priorité à Noël |
+| 7 | 18/12 14h39 | 3 | Pénalité d’annulation R13/R14 | | Calcul hors haute saison et en haute saison; refus réservation inconnue, déjà annulée et séjour terminé | Route `POST /annuler/@id` et classe `Annulation` testées |
 
 ## Relectures croisées
 
