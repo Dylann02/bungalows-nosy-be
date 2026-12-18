@@ -1,7 +1,7 @@
 # Notes du binôme
 
 **Binôme :** RAKOTOARVIONY Dylan Tiavina (A, ETU003952) et RANAIVOSOA Owan (B, ETU004277)
-**Groupe / classe :**
+**Groupe / classe :**B/Salle 5
 
 ## Répartition du travail
 
