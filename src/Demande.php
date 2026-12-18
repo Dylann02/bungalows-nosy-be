@@ -29,4 +29,20 @@ final class Demande
         $nuits = $depart > $arrivee ? Dates::ecartJours($arrivee, $depart) : 0;
         return ['erreurs' => $erreurs, 'nuits' => $nuits];
     }
+
+    /** @param array<string, mixed> $bungalow */
+    public static function validerCapacite(array $demande, array $bungalow): ?string
+    {
+        $adultes = (int) ($demande['adultes'] ?? 0);
+        $enfants = (int) ($demande['enfants'] ?? 0);
+        $placesEnfants = intdiv($enfants + 1, 2);
+        $placesOccupees = $adultes + $placesEnfants;
+        $capacite = (int) $bungalow['capacite'];
+
+        if ($placesOccupees > $capacite) {
+            return "Capacité ({$adultes} + {$placesEnfants} = {$placesOccupees} places pour {$capacite})";
+        }
+
+        return null;
+    }
 }
