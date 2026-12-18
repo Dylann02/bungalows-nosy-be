@@ -20,7 +20,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 1 | 18/12 12h00 | 1 | Validation des dates (R1) | `15d8f2d`| Date invalide, arrivée dans le passé, départ égal ou avant l’arrivée : refus | Date du jour simulée 2026-12-18 |
 | 2 | 18/12 12h26 | 1 | Contrôle de capacité (R3) |`0b1d22d` | Ylang 2/1, Vanille 2/5 : refus; Vanille 2/4 : accepté | Adultes + enfants/2 arrondi à l’entier supérieur |
 | 3 | 18/12 12h31 | 1 | Durée et adulte obligatoire (R4) | `7aa2db8`| 0 adulte et 31 nuits : refus cumulés; 30 nuits : accepté | Date du jour simulée 2026-12-18 |
-| 4 | 18/12 13h09 | 2 | Coefficient saisonnier par nuit (R5) | | Bornes haute, moyenne et basse saison vérifiées | Coefficient 150, 120 ou 100 |
+| 4 | 18/12 13h09 | 2 | Coefficient saisonnier par nuit (R5) |`ec9bb24` | Bornes haute, moyenne et basse saison vérifiées | Coefficient 150, 120 ou 100 |
+| 5 | 18/12 13h14 | 2 | Calcul du prix par nuit (R6) | | Vanille : 4 février 180 000 Ar, 5 février 216 000 Ar, 16 juillet 324 000 Ar | Saison et week-end multipliés, arrondi entier |
 
 ## Relectures croisées
 

@@ -7,6 +7,8 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
+use Bungalows\Dates;
+use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -60,6 +62,7 @@ Flight::route('POST /devis', function (): void {
     $validation = Demande::validerDates($demande, $jour);
     $erreurs = $validation['erreurs'];
     $db = Base::ouvrir();
+    $bungalow = null;
 
     // La disponibilité (R2) et les contrôles restants ne s'exécutent
     // que si la demande est valide : un refus de date s'affiche seul.
@@ -79,7 +82,6 @@ Flight::route('POST /devis', function (): void {
     }
 
     if ($erreurs === []) {
-        $db = Base::ouvrir();
         $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
         $stmt->execute([':id' => $demande['id_bungalow']]);
         $bungalow = $stmt->fetch();
@@ -96,12 +98,26 @@ Flight::route('POST /devis', function (): void {
         }
     }
 
+    $detail = [];
+    $sousTotal = 0;
+    if ($erreurs === [] && is_array($bungalow)) {
+        foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
+            $prix = Tarification::prixNuit($nuit, (int) $bungalow['prix_base']);
+            $detail[] = [$nuit, $prix];
+            $sousTotal += $prix;
+        }
+    }
+
     $resultat = [
         'erreurs' => $erreurs,
         'lignes' => $erreurs === []
-            ? [['Demande', 'acceptable'], ['Durée', $validation['nuits'] . ' nuit(s)']]
+            ? [
+                ['Demande', 'acceptable'],
+                ['Durée', $validation['nuits'] . ' nuit(s)'],
+                ['Sous-total des nuits', $sousTotal],
+            ]
             : [],
-        'detail' => [],
+        'detail' => $detail,
         'reservable' => $erreurs === [],
     ];
 
