@@ -22,6 +22,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 1 | 12h00 | Copilot, modèle assistant | Implémenter uniquement R1 dans les conventions du projet | Gardée | Classe `Demande::validerDates()`, route `POST /devis`, refus de dates invalides, passées ou dans le mauvais ordre | Dates invalide, passée et départ égal ou antérieur testés par `curl` | |
 | 2 | 12h26 | Copilot, modèle assistant | Implémenter R3 pour le contrôle de capacité | Gardée | Méthode `Demande::validerCapacite()` avec arrondi supérieur du nombre d’enfants | Ylang 2 adultes/1 enfant, Vanille 2/4 et 2/5 testés | |
 | 3 | 12h31 | Copilot, modèle assistant | Implémenter R4 pour l’adulte obligatoire et 30 nuits maximum | Gardée | Méthode `Demande::validerSejour()` ajoutée; refus cumulés avec R3 | 0 adulte, 31 nuits et 30 nuits testés |
+| 4 | 13h09 | Copilot, modèle assistant | Implémenter uniquement les coefficients saisonniers R5 | Gardée | Ajout de `Saison::coefficient()` avec validation de date | Bornes des saisons et dates invalides testées | |
 
 ## Bilan personnel (trois à cinq lignes)
 

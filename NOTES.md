@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | | |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal | R8 à R12 : remises, taxe, acompte |
 | 3 | | |
 
 ## Architecture choisie
@@ -20,6 +20,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Base` | Ouvre la base SQLite avec les données de démonstration |
 | `Dates` | Vérifie les dates, calcule les écarts et génère les nuits |
 | `Demande` | Valide les dates R1, la capacité R3 et le séjour R4 |
+| `Saison` | Retourne le coefficient saisonnier d’une nuit selon R5 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -36,6 +37,12 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 |  | R4 | 0 adulte | Rejeter : au moins un adulte | Requête POST |
 | | R4 | 31 nuits | Rejeter : plus de 30 nuits | Requête POST |
 | | R4 | Exactement 30 nuits | Autoriser | Requête POST |
+| | R5 | 5 janvier / 6 janvier | 150 % / 100 % | Test PHP de `Saison::coefficient()` |
+| | R5 | 30 avril / 1er mai | 100 % / 120 % | Test PHP de `Saison::coefficient()` |
+| | R5 | 14 juillet / 15 juillet | 120 % / 150 % | Test PHP de `Saison::coefficient()` |
+| | R5 | 15 septembre / 16 septembre | 150 % / 120 % | Test PHP de `Saison::coefficient()` |
+| | R5 | 30 novembre / 1er décembre | 120 % / 100 % | Test PHP de `Saison::coefficient()` |
+| | R5 | 14 décembre / 15 décembre | 100 % / 150 % | Test PHP de `Saison::coefficient()` |
 | | R2 | Arrivée le jour du départ d'un séjour existant (Ylang, 16 → 18 janvier 2027) | Accepter : aucune nuit commune | Requête POST avec `curl` |
 |  | R2 | Départ le jour de l'arrivée d'un séjour existant (Ylang, 8 → 10 janvier 2027 : départ le jour où Rakoto Andrianina arrive) | Accepter : aucune nuit commune (ses nuits s'arrêtent au 9, Rakoto commence au 10) | Requête POST avec `curl` |
 |  | R2 | Une seule nuit en commun (Ylang, 13 → 15 janvier 2027, nuit du 13) | Refuser : chevauchement | Requête POST avec `curl` |
