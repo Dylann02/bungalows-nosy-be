@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1, R3, R4 : validation de la demande | R2 : disponibilité |
-| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R11 faits) |
+| 2 | R5 à R7 : saisons, week-end, séjour minimal (fait) | R8 à R12 : remises, taxe, acompte (R8 à R12 faits) |
 | 3 | | |
 
 ## Architecture choisie
@@ -25,6 +25,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | `Remise` | Calcule les remises de longue durée (R8), choisit la meilleure sans cumul avec priorité à la longue durée en cas d’égalité (R10), et calcule le montant entier de la remise |
 | `Fidelite` | Compte les séjours terminés par courriel (R9), calcule le taux de fidélité et vérifie l’exclusion en haute saison |
 | `TaxeSejour` | Calcule la taxe de séjour non remisée : 2 000 Ar par adulte pour les sept premières nuits au plus (R11) |
+| `Acompte` | Calcule l’acompte en ligne à partir du net remisé, avec arrondi au millier supérieur et paiement intégral si l’arrivée est à moins de sept jours (R12) |
 
 ## Chevauchement de deux séjours (tableau rempli à la main avant de coder)
 
@@ -92,6 +93,10 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 |  | R11 | 2 adultes sur 14 nuits | Taxe plafonnée à 28 000 Ar pour les sept premières nuits | Cas F, devis POST |
 |  | R11 | Enfants présents avec 2 adultes sur 6 nuits | Taxe de 24 000 Ar, sans supplément pour les enfants | Cas H, calcul PHP |
 |  | R11 | Taxe ajoutée après remise | Le net remisé ne réduit pas la taxe ; total = net + taxe | Cas B, devis POST |
+|  | R12 | Arrivée dans moins de 7 jours (date du jour 26 février, arrivée 1er mars) | Acompte égal au net entier | Cas G, devis POST |
+|  | R12 | Arrivée exactement dans 7 jours | Acompte limité à 30 % du net, arrondi au millier supérieur | Test PHP de `Acompte::calculer()` |
+|  | R12 | 30 % du net ne tombe pas sur un millier | Arrondir au millier d’ariary supérieur | Cas B : 359 640 Ar deviennent 360 000 Ar |
+|  | R12 | Arrondi calculé supérieur au net | Plafonner l’acompte au net | Test PHP avec un net inférieur à 1 000 Ar |
 
 
 ## Table de décision de l'annulation

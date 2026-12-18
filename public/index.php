@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Acompte;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
 use Bungalows\Dates;
@@ -145,6 +146,9 @@ Flight::route('POST /devis', function (): void {
         ? TaxeSejour::calculer($demande['adultes'], $nuits)
         : 0;
     $total = $net + $taxe;
+    $acompte = $erreurs === []
+        ? Acompte::calculer($net, $demande['arrivee'], $jour)
+        : 0;
 
     $resultat = [
         'erreurs' => $erreurs,
@@ -159,6 +163,7 @@ Flight::route('POST /devis', function (): void {
                 ['Net', $net],
                 ['Taxe de séjour (à payer sur place)', $taxe],
                 ['Total', $total],
+                ['Acompte à verser en ligne', $acompte],
             ]
             : [],
         'detail' => $detail,
