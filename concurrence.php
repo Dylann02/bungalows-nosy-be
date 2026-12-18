@@ -6,8 +6,6 @@ require __DIR__ . '/vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Disponibilite;
 use Bungalows\Reservation;
-use PDO;
-use RuntimeException;
 
 function connexion(string $chemin): PDO
 {
