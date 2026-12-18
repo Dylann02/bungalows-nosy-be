@@ -7,7 +7,7 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
+| 1 | R1 : validation des dates | |
 | 2 | | |
 | 3 | | |
 
@@ -19,7 +19,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R1 | `2027-02-30` | Rejeter comme date invalide | Requête POST avec `curl` | |
 
 ## Table de décision de l'annulation
 
