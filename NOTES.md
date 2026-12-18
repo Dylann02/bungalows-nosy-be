@@ -132,12 +132,6 @@ Un séjour occupe les nuits de l'arrivée (incluse) au départ (exclu) : segment
 
 4. La taxe est plafonnée aux sept premières nuits : 2 adultes × 7 nuits × 2 000 Ar = 28 000 Ar. Elle n’est pas due sur les nuits suivantes, et seuls les adultes sont comptés.
 
-5. *(niveau 3, à compléter)*
-
-6. *(niveau 3, à compléter)*
-
-7. *(niveau 3, à compléter)*
-
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.

@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Devis;
 use Bungalows\Reservation;
 use Bungalows\Annulation;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
